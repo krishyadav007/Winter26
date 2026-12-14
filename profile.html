@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chanakya (@kautilya)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --text:#0f1419; --muted:#536471; --line:#eff3f4; --blue:#1d9bf0; --blue-hover:#1a8cd8; --green:#00ba7c; --pink:#f91880; --hover:rgba(15, 20, 25, 0.1); }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: #fff; color: var(--text); font-family: Inter, "Segoe UI", sans-serif; }
+    button, a { font: inherit; color: inherit; }
+    a { text-decoration: none; }
+    button { background: none; border: 0; cursor: pointer; }
+    .app { display: grid; grid-template-columns: 275px 600px 350px; justify-content: center; min-height: 100vh; }
+    .left { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 0 12px 16px; }
+    .logo { width: 50px; height: 50px; border-radius: 999px; display: grid; place-items: center; margin: 2px 0; }
+    .logo img { width: 34px; height: 34px; display: block; }
+    .logo:hover { background: var(--hover); }
+    .nav-item { display: flex; align-items: center; gap: 16px; width: fit-content; padding: 12px 16px; border-radius: 999px; font-size: 20px; color: var(--text); }
+    .nav-item svg { width: 26px; height: 26px; }
+    .nav-item:hover { background: var(--hover); }
+    .nav-item strong { font-weight: 700; }
+    .tweet-btn { margin: 12px 0 0; width: 226px; height: 52px; border-radius: 999px; background: var(--blue); color: #fff; font-size: 17px; font-weight: 700; display: grid; place-items: center; }
+    .tweet-btn:hover { background: var(--blue-hover); }
+    .tweet-ico { display: none; width: 24px; height: 24px; }
+    .me { margin-top: auto; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 999px; }
+    .me:hover, .me.is-on { background: var(--hover); }
+    .me .avatar { width: 40px; height: 40px; }
+    .me b { display: block; font-size: 15px; }
+    .me span { color: var(--muted); font-size: 15px; }
+    .center { border-left: 1px solid var(--line); border-right: 1px solid var(--line); min-height: 100vh; }
+    .home-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 28px; height: 53px; padding: 0 16px; background: rgba(255,255,255,.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+    .back { width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center; }
+    .back:hover { background: var(--hover); }
+    .back svg { width: 20px; height: 20px; }
+    .home-head h1 { margin: 0; font-size: 20px; line-height: 1.1; }
+    .home-head p { margin: 0; color: var(--muted); font-size: 13px; }
+    .banner { height: 200px; background: linear-gradient(135deg, #c4551a, #8a3410); }
+    .id { padding: 12px 16px 0; }
+    .id-row { display: flex; justify-content: flex-end; min-height: 68px; margin-top: -68px; }
+    .avatar { width: 133px; height: 133px; border-radius: 999px; object-fit: cover; border: 4px solid #fff; background: #fff; }
+    .id h2 { margin: 4px 0 0; font-size: 20px; display: flex; align-items: center; gap: 4px; }
+    .id h2 svg { width: 20px; height: 20px; }
+    .handle { margin: 0; color: var(--muted); }
+    .bio { margin: 12px 0 0; font-size: 15px; line-height: 1.4; }
+    .meta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; color: var(--muted); font-size: 15px; }
+    .meta a { color: var(--blue); }
+    .meta a:hover { text-decoration: underline; }
+    .tabs { display: flex; border-bottom: 1px solid var(--line); margin-top: 16px; }
+    .tabs span { flex: 1; text-align: center; padding: 16px 0; font-weight: 700; color: var(--muted); position: relative; }
+    .tabs .is-on { color: var(--text); }
+    .tabs .is-on::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 56px; height: 4px; margin-left: -28px; border-radius: 999px; background: var(--blue); }
+    .tweet { display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    .tweet .avatar { width: 40px; height: 40px; border: 0; }
+    .who { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+    .who b { font-weight: 700; }
+    .who span, .who time { color: var(--muted); }
+    .who svg { width: 18px; height: 18px; }
+    .body { margin: 4px 0 0; white-space: pre-wrap; font-size: 15px; line-height: 1.4; }
+    .tags { color: var(--blue); }
+    .actions { display: flex; justify-content: space-between; max-width: 425px; margin-top: 12px; color: var(--muted); }
+    .actions a, .actions span { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+    .actions svg { width: 18px; height: 18px; }
+    .actions .verse:hover { color: var(--blue); }
+    .empty { padding: 40px 32px; text-align: center; color: var(--muted); }
+    .empty h3 { margin: 0 0 8px; color: var(--text); font-size: 31px; }
+    .right { padding: 12px 24px; }
+    .card { background: #f7f9f9; border-radius: 16px; padding: 12px 16px 16px; }
+    .card h2 { margin: 0 0 8px; font-size: 20px; }
+    .card p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.4; }
+    .card a { color: var(--blue); }
+    @media (max-width: 1000px) {
+      .app { grid-template-columns: 68px 1fr; }
+      .right, .nav-item span, .me div, .tweet-btn span { display: none; }
+      .tweet-btn { width: 50px; height: 50px; padding: 0; overflow: hidden; }
+      .tweet-ico { display: block; }
+      .left { align-items: center; padding: 0 4px; }
+      .nav-item { padding: 12px; }
+    }
+    @media (max-width: 700px) {
+      .app { grid-template-columns: 68px 1fr; }
+      .banner { height: 120px; }
+      .avatar { width: 80px; height: 80px; }
+      .id-row { margin-top: -40px; min-height: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="left">
+      <a class="logo" href="tweets.html" aria-label="Home">
+        <img src="avatars/peacock-logo-right.svg?v=2" alt="">
+      </a>
+      <a class="nav-item" href="tweets.html"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 10.3 12.7 2.6a1 1 0 0 0-1.4 0L2.4 10.3A2 2 0 0 0 2 11.7V20a2 2 0 0 0 2 2h5v-6h6v6h5a2 2 0 0 0 2-2v-8.3a2 2 0 0 0-.4-1.4z"/></svg><span>Home</span></a>
+      <a class="nav-item" href="explore.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Explore</span></a>
+      <a class="nav-item" href="tweets.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 7h18s-3 0-3-7"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Notifications</span></a>
+      <a class="nav-item" href="tweets.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 3 12 0 0 18-6-4-6 4z"/></svg><span>Bookmarks</span></a>
+      <a class="nav-item" href="tweets.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Lists</span></a>
+      <a class="nav-item" href="profile.html"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span><strong>Profile</strong></span></a>
+      <a class="nav-item" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3.5h9.5A2.5 2.5 0 0 1 18 6v14.5H8.5A2.5 2.5 0 0 0 6 23V3.5z"/><path d="M6 3.5A2.5 2.5 0 0 0 3.5 6v14.5"/><path d="M9 8h6M9 12h6"/></svg><span>About</span></a>
+      <a class="nav-item" href="tweets.html"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>Settings</span></a>
+      <a class="tweet-btn" href="tweets.html" aria-label="Tweet"><svg class="tweet-ico" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M4 20.5 5.8 15 16.8 4a2.2 2.2 0 0 1 3.1 3.1L8.9 18.1 4 20.5z"/><path d="m14.8 6 3.2 3.2" fill="none" stroke="#fff" stroke-width="1.6"/></svg><span>Tweet</span></a>
+      <a class="me" href="profile.html">
+        <img class="avatar" src="avatars/chanakya.jpg?v=3" alt="">
+        <div><b>Chanakya</b><span>@kautilya</span></div>
+      </a>
+    </aside>
+    <main class="center">
+      <header class="home-head">
+        <a class="back" href="tweets.html" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+        <div>
+          <h1>Chanakya</h1>
+          <p id="post-count">0 verses</p>
+        </div>
+      </header>
+      <div class="banner"></div>
+      <section class="id">
+        <div class="id-row"><img class="avatar" src="avatars/chanakya.jpg?v=3" alt=""></div>
+        <h2>Chanakya <svg viewBox="0 0 24 24" aria-label="Verified account"><path fill="#1d9bf0" d="M12 2 9.5 4.2 6.2 4.1 5.2 7.2 2.6 8.8 3.6 12 2.6 15.2 5.2 16.8 6.2 19.9 9.5 19.8 12 22l2.5-2.2 3.3.1.9-3.1 2.7-1.6-1-3.2 1-3.2-2.7-1.6-.9-3.1-3.3.1L12 2z"/><path fill="#fff" d="m10.2 14.6-2.3-2.3 1.1-1.1 1.2 1.2 3.8-3.8 1.1 1.1z"/></svg></h2>
+        <p class="handle">@kautilya</p>
+        <p class="bio">Teacher at Takshashila. The Arthashastra is still in drafts. One idea at a time.</p>
+        <div class="meta">
+          <span>Pataliputra</span>
+          <a href="https://en.wikipedia.org/wiki/Chanakya">Wikipedia</a>
+        </div>
+      </section>
+      <div class="tabs"><span class="is-on">Verses</span></div>
+      <div id="timeline"></div>
+    </main>
+    <aside class="right">
+      <div class="card">
+        <h2>The account</h2>
+        <p>Verses posted from Home show up here, newest first. The full life is on <a href="https://en.wikipedia.org/wiki/Chanakya">Wikipedia</a>.</p>
+      </div>
+    </aside>
+  </div>
+  <script>
+    const check = `<svg viewBox="0 0 24 24" aria-label="Verified account"><path fill="#1d9bf0" d="M12 2 9.5 4.2 6.2 4.1 5.2 7.2 2.6 8.8 3.6 12 2.6 15.2 5.2 16.8 6.2 19.9 9.5 19.8 12 22l2.5-2.2 3.3.1.9-3.1 2.7-1.6-1-3.2 1-3.2-2.7-1.6-.9-3.1-3.3.1L12 2z"/><path fill="#fff" d="m10.2 14.6-2.3-2.3 1.1-1.1 1.2 1.2 3.8-3.8 1.1 1.1z"/></svg>`;
+    const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    function stampLabel(iso) {
+      const date = new Date(iso);
+      if (Number.isNaN(date.getTime())) return "";
+      const now = new Date();
+      const time = date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      if (date.toDateString() === now.toDateString()) return time;
+      const day = date.toLocaleDateString([], { month: "short", day: "numeric" });
+      if (date.getFullYear() === now.getFullYear()) return `${day}, ${time}`;
+      return `${day}, ${date.getFullYear()}, ${time}`;
+    }
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem("chanakya-feed-v1") || "[]"); } catch (error) { saved = []; }
+    if (!Array.isArray(saved)) saved = [];
+    saved.sort((a, b) => String(b.postedAt || "").localeCompare(String(a.postedAt || "")));
+    const count = document.getElementById("post-count");
+    count.textContent = saved.length === 1 ? "1 verse" : `${saved.length} verses`;
+    const timeline = document.getElementById("timeline");
+    if (!saved.length) {
+      timeline.innerHTML = `<div class="empty"><h3>No verses yet</h3><p>Post one from Home. It will land here.</p></div>`;
+    } else {
+      timeline.innerHTML = saved.map((post) => {
+        const tags = Array.isArray(post.tags) && post.tags.length ? `<div class="tags">${post.tags.map((tag) => esc(tag.startsWith("#") ? tag : `#${tag}`)).join(" ")}</div>` : "";
+        const when = post.postedAt ? `<span>·</span><time>${esc(stampLabel(post.postedAt))}</time>` : "";
+        const href = post.book ? `book.html#/${post.book}` : "explore.html";
+        return `<article class="tweet">
+          <img class="avatar" src="avatars/chanakya.jpg?v=3" alt="">
+          <div>
+            <div class="who"><b>Chanakya</b>${check}<span>@kautilya</span>${when}</div>
+            <p class="body">${esc(post.text || "")}</p>
+            ${tags}
+            <div class="actions">
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 1 1 18 0z"/></svg>${post.replyCount || 0}</span>
+              <a class="verse" href="${href}">${esc(post.passageId || "")}</a>
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.6-7 10-7 10z"/></svg>${post.likes || 0}</span>
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+    }
+  </script>
+</body>
+</html>

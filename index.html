@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About / Twitter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #fff; color: #0f1419; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    a { color: #1d9bf0; text-decoration: none; }
+    .screen { min-height: 100%; display: grid; place-items: center; padding: 32px 24px; }
+    .card { width: min(560px, 100%); }
+    .bird { display: block; margin-bottom: 28px; }
+    h1 { margin: 0 0 12px; font-size: 42px; line-height: 1.1; letter-spacing: -1px; }
+    .about p { margin: 0 0 12px; font-size: 20px; line-height: 1.4; color: #536471; }
+    .back {
+      display: inline-block; margin-top: 16px; background: #0f1419; color: #fff;
+      font-weight: 700; border-radius: 999px; padding: 12px 20px;
+    }
+    .back:hover { background: #272c30; }
+  </style>
+</head>
+<body>
+  <main class="screen">
+    <article class="card about">
+      <img class="bird" src="avatars/peacock-logo-right.svg?v=2" width="42" height="42" alt="">
+      <h1>You are Chanakya's social media manager.</h1>
+      <p>The Arthashastra is still in his drafts. Your job is to get that knowledge onto the timeline, one idea at a time.</p>
+      <p>The timeline starts empty. You post one chapter at a time. Likes and replies show up later, as notifications.</p>
+      <a class="back" href="tweets.html">Take the account</a>
+    </article>
+  </main>
+</body>
+</html>

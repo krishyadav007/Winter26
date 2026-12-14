@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #0f1419;
+      --muted: #536471;
+      --line: #eff3f4;
+      --blue: #1d9bf0;
+      --blue-hover: #1a8cd8;
+      --hover: rgba(15, 20, 25, 0.1);
+      --blue-wash: rgba(29, 155, 240, 0.1);
+      --green: #00ba7c;
+      --pink: #f91880;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    a { color: inherit; text-decoration: none; }
+    button, textarea { font: inherit; color: inherit; }
+    .app {
+      display: grid;
+      grid-template-columns: 275px 600px 350px;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .left { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 0 12px 16px; }
+    .logo {
+      width: 50px; height: 50px; border-radius: 999px; display: grid; place-items: center; margin: 2px 0;
+    }
+    .logo img { width: 34px; height: 34px; display: block; }
+    .logo:hover { background: var(--hover); }
+    .nav-item {
+      display: flex; align-items: center; gap: 16px;
+      padding: 12px 16px; border-radius: 999px; font-size: 20px; width: fit-content;
+    }
+    button.nav-item { background: none; border: 0; cursor: pointer; text-align: left; }
+    .nav-item:hover { background: var(--hover); }
+    .nav-item strong { font-weight: 700; }
+    .nav-item svg { width: 26px; height: 26px; }
+    .tweet-btn {
+      margin: 12px 0 0; width: 226px; height: 52px; border: 0; border-radius: 999px;
+      background: var(--blue); color: #fff; font-weight: 700; font-size: 17px; cursor: pointer;
+    }
+    .tweet-btn .tweet-ico { display: none; width: 24px; height: 24px; }
+    .tweet-btn:hover { background: var(--blue-hover); }
+    .me { margin-top: auto; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 999px; }
+    .me:hover { background: var(--hover); }
+    .me b { display: block; font-size: 15px; }
+    .me span { color: var(--muted); font-size: 15px; }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 999px; object-fit: cover; display: block; flex: none; background: #eff3f4;
+    }
+    .center { border-left: 1px solid var(--line); border-right: 1px solid var(--line); min-height: 100vh; }
+    .home-head {
+      position: sticky; top: 0; z-index: 2; background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px); border-bottom: 1px solid var(--line);
+    }
+    .home-head h1 { margin: 0; padding: 12px 16px; font-size: 20px; display: flex; align-items: center; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; }
+    .tabs button {
+      background: none; border: 0; padding: 16px 0; cursor: pointer; color: var(--muted); font-weight: 500; position: relative;
+    }
+    .tabs button.is-on { color: var(--text); font-weight: 700; }
+    .tabs button.is-on::after {
+      content: ""; position: absolute; left: 50%; bottom: 0; width: 56px; height: 4px; border-radius: 999px;
+      background: var(--blue); transform: translateX(-50%);
+    }
+    .tabs button:hover { background: var(--hover); }
+    .composer { display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 12px 16px 8px; border-bottom: 1px solid var(--line); }
+    .composer textarea {
+      width: 100%; border: 0; resize: none; outline: none; font-size: 20px; line-height: 1.3; min-height: 56px; max-height: 70vh; overflow: auto; padding: 12px 0 0;
+    }
+    .composer textarea::placeholder { color: var(--muted); }
+    .compose-row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+    .compose-icons { display: flex; gap: 2px; color: var(--blue); }
+    .compose-icons span, .compose-icons button { width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center; }
+    .compose-icons button { border: 0; padding: 0; background: none; color: inherit; cursor: pointer; }
+    .compose-icons span:hover, .compose-icons button:hover { background: var(--blue-wash); }
+    .send {
+      background: var(--blue); color: #fff; border: 0; border-radius: 999px; font-weight: 700;
+      padding: 8px 16px; cursor: pointer; font-size: 15px;
+    }
+    .send:disabled { opacity: 0.5; cursor: default; }
+    .send:not(:disabled):hover { background: var(--blue-hover); }
+    [hidden] { display: none !important; }
+    .icon-wrap { position: relative; display: grid; }
+    .badge {
+      position: absolute; top: -6px; right: -8px; min-width: 18px; height: 18px; padding: 0 5px;
+      border-radius: 999px; background: var(--blue); color: #fff; font-size: 11px; font-style: normal;
+      font-weight: 700; display: grid; place-items: center; border: 2px solid #fff;
+    }
+    .thread { border-bottom: 1px solid var(--line); }
+    .thread:hover { background: rgba(0,0,0,0.015); }
+    .thread.is-focus { background: #f7fbff; }
+    #view-detail .thread:hover { background: transparent; }
+    #view-detail .thread.is-focus:hover { background: #f7fbff; }
+    .tweet { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; padding: 12px 16px 0; }
+    .tweet.reply { padding-top: 0; }
+    .av-col { display: flex; flex-direction: column; align-items: center; }
+    .stem { width: 2px; flex: 1; min-height: 12px; margin: 4px 0; background: #cfd9de; }
+    .meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; min-width: 0; }
+    .tweet p.replying { margin: 0 0 2px; color: var(--muted); font-size: 15px; line-height: 20px; }
+    .replying .at { color: var(--blue); }
+    .name { font-weight: 700; }
+    .name svg { width: 16px; height: 16px; vertical-align: -2px; margin-left: 2px; }
+    .handle, .sep, .time, .meta time { color: var(--muted); }
+    .tweet p { margin: 4px 0 12px; font-size: 15px; line-height: 20px; white-space: pre-wrap; }
+    .hash { color: var(--blue); font-weight: 500; }
+    .cue { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .set { padding: 8px 16px 24px; }
+    .set h2 { margin: 8px 0; font-size: 20px; }
+    .set p { color: var(--muted); font-size: 15px; }
+    .set select, .pick-row select { width: 100%; font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid #cfd9de; border-radius: 8px; background: #fff; color: var(--text); }
+    .choice { display: flex; align-items: center; gap: 10px; padding: 10px 0; font-weight: 700; }
+    .list-sum { margin: 0; padding: 14px 16px 0; color: var(--muted); font-size: 15px; }
+    .list-sum b { color: var(--text); }
+    .book-row { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 14px 16px; cursor: pointer; font: inherit; color: inherit; }
+    .book-row:hover { background: rgba(0,0,0,0.02); }
+    .book-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .book-name { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 15px; font-weight: 700; }
+    .book-top span { color: var(--muted); font-size: 13px; flex: none; }
+    .chev { width: 18px; height: 18px; color: var(--muted); flex: none; transition: transform 0.15s ease; }
+    .book-row.is-open .chev { transform: rotate(180deg); }
+    .book-row.is-open { border-bottom: 0; }
+    .book-row .bar { height: 3px; background: #eff3f4; border-radius: 999px; margin: 10px 0 0; overflow: hidden; }
+    .book-row .bar i { display: block; height: 100%; background: #1d9bf0; }
+    .book-row.is-held { cursor: default; }
+    .book-row.is-held:hover { background: none; }
+    .chaps { padding: 0 8px 10px 16px; border-bottom: 1px solid var(--line); }
+    .chap { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; padding: 8px; font: inherit; font-size: 15px; color: inherit; cursor: pointer; min-width: 0; }
+    .chap:hover { background: rgba(0,0,0,0.03); }
+    .chap span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chap .count { margin-left: auto; color: var(--muted); font-size: 13px; font-style: normal; flex: none; }
+    .list-hint { margin: 0; padding: 6px 16px 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    .pick-row { display: grid; gap: 8px; margin: 4px 0 8px; }
+    .fresh { margin-top: 8px; background: #fff; color: #f4212e; border: 1px solid #f4212e; border-radius: 999px; font-weight: 700; padding: 8px 16px; cursor: pointer; font-size: 15px; }
+    .fresh:hover { background: #fef0f2; }
+    .dot { width: 8px; height: 8px; border-radius: 999px; background: #d6dbe0; flex: none; }
+    .chap.is-done .dot, .chap.is-next .dot { background: #1d9bf0; }
+    .chap.is-next span { font-weight: 700; }
+    .tag-chip { border: 0; background: var(--blue-wash); color: var(--blue); border-radius: 999px; padding: 4px 10px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .tag-chip.is-on { background: var(--blue); color: #fff; }
+    .actions { display: flex; justify-content: space-between; max-width: 425px; color: var(--muted); margin: 0 0 4px; }
+    .actions button {
+      background: none; border: 0; padding: 0; display: flex; align-items: center; gap: 6px;
+      color: var(--muted); cursor: pointer; font-size: 13px;
+    }
+    .actions svg { width: 18px; height: 18px; }
+    .actions button span.bubble { width: 34px; height: 34px; margin: -8px; border-radius: 999px; display: grid; place-items: center; }
+    .actions .reply:hover { color: var(--blue); }
+    .actions .reply:hover .bubble { background: var(--blue-wash); }
+    .actions .verse { color: var(--muted); font-size: 13px; font-weight: 700; text-decoration: none; align-self: center; }
+    .actions .verse:hover { color: var(--blue); text-decoration: underline; }
+    .actions .like:hover, .actions .like.is-on { color: var(--pink); }
+    .actions .like:hover .bubble, .actions .like.is-on .bubble { background: rgba(249,24,128,0.1); }
+    .actions .mark:hover, .actions .mark.is-on { color: var(--blue); }
+    .actions .mark:hover .bubble, .actions .mark.is-on .bubble { background: var(--blue-wash); }
+    .actions .mark.is-on svg { fill: currentColor; }
+    .right { padding: 6px 16px 16px 24px; }
+    .search {
+      position: sticky; top: 0; background: #fff; padding: 6px 0 10px; z-index: 2;
+    }
+    .search input {
+      width: 100%; border: 0; background: #eff3f4; border-radius: 999px; padding: 12px 16px 12px 44px;
+      font-size: 15px; outline: none;
+    }
+    .search { position: sticky; }
+    .search-wrap { position: relative; }
+    .search-wrap svg { position: absolute; left: 14px; top: 12px; width: 18px; height: 18px; color: var(--muted); }
+    .card { background: #f7f9f9; border-radius: 16px; margin-top: 12px; overflow: hidden; }
+    .card h2 { margin: 0; padding: 12px 16px; font-size: 20px; }
+    .trend, .follow { display: block; padding: 12px 16px; }
+    .trend:hover, .follow:hover { background: rgba(0,0,0,0.03); }
+    .trend small { display: block; color: var(--muted); font-size: 13px; }
+    .trend b { display: block; margin-top: 2px; }
+    .follow { display: flex; align-items: center; gap: 12px; }
+    .follow .grow { flex: 1; min-width: 0; }
+    .follow b { display: block; }
+    .follow span { color: var(--muted); font-size: 15px; }
+    .pill {
+      border: 1px solid #cfd9de; background: #fff; border-radius: 999px; font-weight: 700; padding: 6px 16px; cursor: pointer;
+    }
+    .pill:hover { background: #e7e7e8; }
+    .more { display: block; padding: 16px; color: var(--blue); }
+    .more:hover { background: rgba(0,0,0,0.03); }
+    .back {
+      display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px;
+      margin-right: 8px; border: 0; border-radius: 999px; background: none; cursor: pointer; vertical-align: -6px;
+    }
+    .back:hover { background: var(--hover); }
+    .empty-notes { padding: 32px 16px; color: var(--muted); font-size: 15px; }
+    .follow-line { margin: 0; padding: 32px 16px 16px; font-size: 23px; font-weight: 800; line-height: 1.25; }
+    .notice { display: grid; grid-template-columns: 40px 1fr; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); cursor: pointer; }
+    .notice:hover { background: rgba(0,0,0,0.015); }
+    .notice.is-palace { background: #e8f5fd; box-shadow: inset 4px 0 0 #1d9bf0; }
+    .notice.is-palace:hover { background: #dff1fc; }
+    .toast.is-palace { border-color: #1d9bf0; background: #f7fbff; }
+    .notice-mark { grid-column: 1; color: var(--muted); display: flex; justify-content: flex-end; padding-top: 8px; }
+    .notice-mark svg { width: 20px; height: 20px; }
+    .notice-mark.like { color: var(--pink); }
+    .notice-mark.reply { color: var(--blue); }
+    .notice-body { grid-column: 2; min-width: 0; }
+    .notice-body .avatar { margin-bottom: 8px; }
+    .notice p { margin: 0 0 4px; font-size: 15px; line-height: 20px; }
+    .snip { color: var(--muted); }
+    .toasts { position: fixed; top: 12px; right: 16px; z-index: 25; width: min(360px, calc(100vw - 24px)); display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      display: grid; grid-template-columns: 40px 1fr; gap: 10px; padding: 12px 14px; background: #fff;
+      border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 8px 28px rgba(15, 20, 25, 0.16); cursor: pointer;
+    }
+    .toast b { display: block; font-size: 15px; }
+    .toast span { color: var(--muted); font-size: 15px; line-height: 20px; }
+    .toast span.is-reply { color: var(--text); }
+    @media (max-width: 1000px) {
+      .app { grid-template-columns: 68px minmax(0, 1fr); }
+      .right, .nav-item span, .me div { display: none; }
+      .left { align-items: center; padding: 0 4px; }
+      .tweet-btn { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; overflow: hidden; }
+      .tweet-btn span { display: none; }
+      .tweet-btn .tweet-ico { display: block; }
+      .center { min-width: 0; }
+      .composer, .tweet, .home-head { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="left">
+      <a class="logo" href="tweets.html" aria-label="Home">
+        <img src="avatars/peacock-logo-right.svg?v=2" alt="">
+      </a>
+      <button class="nav-item" id="nav-home" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 10.3 12.7 2.6a1 1 0 0 0-1.4 0L2.4 10.3A2 2 0 0 0 2 11.7V20a2 2 0 0 0 2 2h5v-6h6v6h5a2 2 0 0 0 2-2v-8.3a2 2 0 0 0-.4-1.4z"/></svg><span><strong>Home</strong></span></button>
+      <a class="nav-item" href="explore.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Explore</span></a>
+      <button class="nav-item" id="nav-notes" type="button"><span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 7h18s-3 0-3-7"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i class="badge" id="badge" hidden>0</i></span><span>Notifications</span></button>
+      <button class="nav-item" id="nav-marks" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 3 12 0 0 18-6-4-6 4z"/></svg><span>Bookmarks</span></button>
+      <button class="nav-item" id="nav-lists" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Lists</span></button>
+      <a class="nav-item" href="profile.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profile</span></a>
+      <a class="nav-item" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3.5h9.5A2.5 2.5 0 0 1 18 6v14.5H8.5A2.5 2.5 0 0 0 6 23V3.5z"/><path d="M6 3.5A2.5 2.5 0 0 0 3.5 6v14.5"/><path d="M9 8h6M9 12h6"/></svg><span>About</span></a>
+      <button class="nav-item" id="nav-settings" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>Settings</span></button>
+      <button class="tweet-btn" id="focus-tweet" type="button" aria-label="Tweet"><svg class="tweet-ico" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M4 20.5 5.8 15 16.8 4a2.2 2.2 0 0 1 3.1 3.1L8.9 18.1 4 20.5z"/><path d="m14.8 6 3.2 3.2" fill="none" stroke="#fff" stroke-width="1.6"/></svg><span>Tweet</span></button>
+      <a class="me" href="profile.html">
+        <img class="avatar" src="avatars/chanakya.jpg?v=3" alt="">
+        <div><b>Chanakya</b><span>@kautilya</span></div>
+      </a>
+    </aside>
+    <main class="center">
+      <header class="home-head">
+        <h1 id="view-title">Home</h1>
+        <div class="tabs" id="home-tabs">
+          <button class="is-on" id="tab-you" type="button">For you</button>
+          <button id="tab-following" type="button">Following</button>
+        </div>
+      </header>
+      <div id="view-home">
+      <section class="composer">
+        <img class="avatar" src="avatars/chanakya.jpg?v=3" alt="">
+        <div>
+          <p class="cue" id="chapter-cue">No chapter yet</p>
+          <textarea id="draft" rows="3" placeholder="What is happening?!"></textarea>
+          <div class="tag-row" id="tag-row"></div>
+          <div class="compose-row">
+            <div class="compose-icons">
+              <button id="open-settings" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+            </div>
+            <button class="send" id="post" type="button">Tweet</button>
+          </div>
+        </div>
+      </section>
+      <div id="timeline"></div>
+      <p class="empty-notes" id="empty-feed">No verses posted yet. The first one types into the box. Add hashtags there, then tweet it.</p>
+      </div>
+      <div id="view-following" hidden>
+        <p class="follow-line" id="follow-line"></p>
+      </div>
+      <div id="view-notes" hidden>
+        <div id="note-list"><p class="empty-notes">Nothing yet. Post the next idea. Likes and replies take their time.</p></div>
+      </div>
+      <div id="view-detail" hidden></div>
+      <div id="view-lists" hidden></div>
+      <div id="view-marks" hidden></div>
+      <div id="view-settings" class="set" hidden>
+        <h2>Typing</h2>
+        <p>How fast a new chapter, and a new reply, writes itself.</p>
+        <select id="speed" aria-label="Typing speed">
+          <option value="35">Fast</option>
+          <option value="70">Medium</option>
+          <option value="110" selected>Slow</option>
+        </select>
+        <h2>Order</h2>
+        <p>Which chapter is written into the box next.</p>
+        <label class="choice"><input type="radio" name="order" id="order-seq" value="sequence" checked> In order, book by book</label>
+        <label class="choice"><input type="radio" name="order" id="order-rand" value="random"> At random</label>
+        <label class="choice"><input type="radio" name="order" id="order-pick" value="pick"> From a chapter</label>
+        <div class="pick-row" id="pick-row" hidden>
+          <select id="pick-book" aria-label="Book"></select>
+          <select id="pick-chapter" aria-label="Chapter"></select>
+        </div>
+        <h2>Account</h2>
+        <p>Clears posted verses, notifications, and bookmarks, and puts the next verse back at the start. Typing speed stays.</p>
+        <button class="fresh" id="fresh" type="button">Start fresh</button>
+      </div>
+    </main>
+    <aside class="right">
+      <div class="search">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" placeholder="Search Mayur" aria-label="Search Mayur">
+        </div>
+      </div>
+      <section class="card">
+        <h2>What's happening</h2>
+        <a class="trend" href="book.html#/2"><small>Trade · Trending</small><b>Royal Superintendents Open New Trade Posts</b></a>
+        <a class="trend" href="book.html#/1"><small>Takshashila · Trending</small><b>New Cohort of Scholars Completes Studies at Takshashila University</b></a>
+        <a class="trend" href="book.html#/1"><small>Pataliputra · Trending</small><b>Crown Prince Bindusara Ascends the Mauryan Throne in Pataliputra</b></a>
+        <a class="more" href="explore.html">Show more</a>
+      </section>
+      <section class="card">
+        <h2>Who to follow</h2>
+        <div class="follow"><img class="avatar" src="avatars/chanakya.jpg?v=3" alt=""><div class="grow"><b>Kautilya</b><span>@kautilya · posts shall</span></div><button class="pill" type="button">Follow</button></div>
+        <div class="follow"><img class="avatar" src="avatars/dhanananda.png" alt=""><div class="grow"><b>Ghost of Dhana Nanda</b><span>@dhanananda · killed, and furious</span></div><button class="pill" type="button">Follow</button></div>
+        <div class="follow"><img class="avatar" src="avatars/wellsaid.jpg" alt=""><div class="grow"><b>Court Applauder</b><span>@well_said · agrees, slowly</span></div><button class="pill" type="button">Follow</button></div>
+        <div class="follow"><img class="avatar" src="avatars/spy.jpg" alt=""><div class="grow"><b>Court Spy</b><span>@alreadyhere · already read it</span></div><button class="pill" type="button">Follow</button></div>
+        <a class="more" href="explore.html">Show more</a>
+      </section>
+    </aside>
+  </div>
+  <div class="toasts" id="toasts"></div>
+  <script src="data/corpus.js?v=4"></script>
+  <script>
+    const ideas = [];
+    const check = `<svg viewBox="0 0 24 24" aria-label="Verified account"><path fill="#1d9bf0" d="M12 2 9.5 4.2 6.2 4.1 5.2 7.2 2.6 8.8 3.6 12 2.6 15.2 5.2 16.8 6.2 19.9 9.5 19.8 12 22l2.5-2.2 3.3.1.9-3.1 2.7-1.6-1-3.2 1-3.2-2.7-1.6-.9-3.1-3.3.1L12 2z"/><path fill="#fff" d="m10.2 14.6-2.3-2.3 1.1-1.1 1.2 1.2 3.8-3.8 1.1 1.1z"/></svg>`;
+    const icons = {
+      reply: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 1 1 18 0z"/></svg>`,
+      rt: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m17 1 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 23-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>`,
+      like: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.6-7 10-7 10z"/></svg>`,
+      mark: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 3 12 0 0 18-6-4-6 4z"/></svg>`
+    };
+
+    function semicolonList(text) {
+      const parts = text.split(/;\s+/).map((part) => part.trim()).filter(Boolean);
+      if (parts.length < 3) return null;
+      const cleaned = parts.map((part) => part.replace(/[.;]+$/, "").trim()).filter(Boolean);
+      if (cleaned.length < 3) return null;
+      if (cleaned.filter((part) => part.length > 180).length > 1) return null;
+      return cleaned.map((part, index) => `${index + 1}. ${part.replace(/^([a-z])/, (letter) => letter.toUpperCase())}`).join("\n");
+    }
+    function verseBody(text) {
+      const clean = text.replace(/\s+/g, " ").trim();
+      if (!clean || /^thus ends\b/i.test(clean)) return "";
+      return semicolonList(clean) || clean;
+    }
+    function collect() {
+      if (!window.ARTHA) return;
+      window.ARTHA.books.forEach((book) => {
+        if (book.held) return;
+        book.chapters.forEach((chapter) => {
+          chapter.passages.forEach((passage) => {
+            const text = verseBody(passage.text);
+            if (!text) return;
+            ideas.push({
+              text,
+              id: passage.id,
+              part: 0,
+              book: book.number,
+              roman: book.roman,
+              bookTitle: book.title,
+              chapter: chapter.number,
+              chapterTitle: chapter.title
+            });
+          });
+        });
+      });
+    }
+    function esc(value) {
+      return String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
+    function counts(seed) {
+      const n = seed.split("").reduce((s, ch) => s + ch.charCodeAt(0), 0);
+      return { reply: (n % 40) + 1, rt: (n * 3) % 120, like: (n * 7) % 900, views: ((n * 13) % 40) + 2, n };
+    }
+    const faces = {
+      "@kautilya": "avatars/chanakya.jpg?v=3",
+      "@well_said": "avatars/wellsaid.jpg",
+      "@alreadyhere": "avatars/spy.jpg",
+      "@wisdom_seeker": "avatars/wisdom.jpg",
+      "@policy_daily": "avatars/policy.jpg",
+      "@knowledge": "avatars/knowledge.jpg",
+      "@wealth_fan": "avatars/wealth.jpg",
+      "@reads_court": "avatars/reader.jpg",
+      "@court_uncle": "avatars/uncle.jpg",
+      "@policy_student": "avatars/student.jpg",
+      "@scribe": "avatars/intern.jpg",
+      "@thirdshift": "avatars/watch.jpg",
+      "@yourborder": "avatars/king.jpg",
+      "@amatya": "avatars/minister.jpg?v=3",
+      "@open_road": "avatars/merchant.jpg",
+      "@fifth_share": "avatars/tax.jpg",
+      "@stable_six": "avatars/keeper.jpg",
+      "@under_the_tree": "avatars/village.jpg",
+      "@reads_taksha": "avatars/scholar.jpg",
+      "@dhanananda": "avatars/dhanananda.png",
+      "@front_row": "avatars/courtier.jpg"
+    };
+    function avatar(handle) {
+      return `<img class="avatar" src="${faces[handle] || faces["@kautilya"]}" alt="">`;
+    }
+    const bots = [
+      { name: "The Old Philosopher", handle: "@wisdom_seeker", letter: "W", color: "#1d9bf0", lines: ["quiet and correct", "this is the one I will keep", "the room got still", "I read it twice and it held", "so true it hurts a little", "putting this where I can see it", "yes. this.", "the old teachers would nod", "needed this more than news", "frame the second line", "I stopped scrolling", "understood, and a little ashamed"] },
+      { name: "Policy Daily", handle: "@policy_daily", letter: "P", color: "#f91880", lines: ["this is the bulletin", "we are leading with this", "the desk is rewriting the headline", "so sharp it cut the morning edition", "readers are sending it back to us", "this will be tomorrow's first line", "we checked. it is still true.", "the city desk wants a follow-up", "printing it above the fold", "the palace will pretend they did not see it", "our copy was weaker. pulling it.", "this is the story"] },
+      { name: "The Court Scholar", handle: "@knowledge", letter: "K", color: "#7856ff", lines: ["I have the passage open beside this", "the footnote agrees, reluctantly", "so clean I want to annotate it", "this is the line the lecture skipped", "wonderful, and also citable", "I am writing this in the margin", "the commentary is quieter than the verse", "exactly the distinction", "saving this for the seminar", "three teachers, one sentence", "I will not paraphrase it. I will fail.", "the text was waiting for this"] },
+      { name: "Treasury Enthusiast", handle: "@wealth_fan", letter: "F", color: "#ff7a00", lines: ["the coins sat up", "so good I checked the treasury", "this is how money learns manners", "wonderful. expensive, but wonderful.", "I felt that in the accounts", "the profit margin just bowed", "sending this to the guild", "too good to be a free post", "the merchants are already quoting it", "wealth, but make it a proverb", "I read it and recounted the chest", "this one pays for itself"] },
+      { name: "The Silent Observer", handle: "@reads_court", letter: "R", color: "#00ba7c", lines: ["reading it out loud to an empty room", "saved, then saved again", "I started from the top", "this is the paragraph I dog-ear", "slow and worth it", "I will finish the chapter tonight", "the page feels heavier now", "read it with tea. read it again.", "so good I forgot to blink", "this is why I stay", "whispering it so I do not lose it", "the verse did the work"] },
+      { name: "Court Applauder", handle: "@well_said", letter: "S", color: "#f4212e", lines: ["well said", "so clean", "that landed", "leave it like that", "no notes", "the line is finished", "I would not add a word", "beautiful and severe", "yes", "said once, enough", "the period did its job", "I am just here to agree"] },
+      { name: "Court Uncle", handle: "@court_uncle", letter: "U", color: "#536471", lines: ["in my day we said this at dinner", "your aunt has already forwarded it", "so true, beta, so true", "I told them. nobody listened. you posted it.", "wonderful. now drink water.", "the family group is awake", "this is what I mean when I say be careful", "I am not crying. the lamp is smoky.", "send it to your cousin", "we knew. we just never wrote it down.", "come home and explain the second sentence", "good. now sit up straight."] },
+      { name: "Student of Statecraft", handle: "@policy_student", letter: "T", color: "#1d9bf0", lines: ["this will be on the test", "I copied it before I understood it", "sir is this examinable", "writing it on my hand already", "so good and I am so behind", "the notes just became this tweet", "I will recite it and hope", "wonderful, I think, I have not slept", "highlighting the whole thing", "my reed pen broke from nodding", "please let the question be this", "I understood it. briefly. fully."] },
+      { name: "Wandering Merchant", handle: "@open_road", letter: "M", color: "#b8860b", lines: ["the caravan read this at the halt", "so true the camels looked up", "I will tell it at the next market", "the road is long and this helped", "wonderful. packing it with the salt.", "prices make more sense now", "we argued about this for two wells", "sending it ahead with the fast cart", "the toll man asked me to read it again", "a good line travels lighter than grain", "I bought less and listened more", "this is the news between towns"] },
+      { name: "The Tax Collector", handle: "@fifth_share", letter: "X", color: "#2f6f4e", lines: ["I have entered this under remarks", "the fifth share of this verse is wisdom", "so sharp I rechecked the column", "the ledger has no row for this", "wonderful, and still taxable in spirit", "I will not round this one off", "the figures agree with the sentence", "noted. in ink. twice.", "this belongs above the total", "my abacus has nothing to add", "the account is quieter now", "I closed the book on this line"] },
+      { name: "Royal Stablekeeper", handle: "@stable_six", letter: "H", color: "#8a5a2b", lines: ["the elephants do not care. I do.", "so good I told the morning shift", "wonderful, after a long feed", "this is clearer than my orders", "I read it between two stalls", "the big one flicked an ear. approval.", "needed this before dawn rounds", "practical. I respect that.", "pinning it above the hay", "the corps will hear it at muster", "true, and the stable still needs sweeping", "I will remember the line. I forget names."] },
+      { name: "The Unemployed Philosopher", handle: "@under_the_tree", letter: "V", color: "#3d6b4f", lines: ["we read this under the banyan", "so true the well went quiet", "I will say it at the next sitting", "the village needed the plain version. this is it.", "wonderful. the children repeated the last words.", "our dispute looks smaller now", "send someone who can read it to the threshing", "the harvest can wait one verse", "I nodded. the whole bench nodded.", "this is counsel, not a speech", "we will try it and see", "good. now someone fetch water."] },
+      { name: "Taxila Gazette", handle: "@reads_taksha", letter: "A", color: "#c47b2b", lines: ["the cohort just finished this aloud", "so good the hall stayed late", "I want this on the tablet, not the slate", "wonderful. I am taking it back to class.", "we argued the verb and forgot to eat", "this is the passage the teacher marked", "writing home about a sentence", "the new scholars will meet this first", "I copied it clean, then messy, from excitement", "Takshashila is quoting you", "the seminar has a new starting line", "I understand it differently every hour"] }
+    ];
+    const court = [
+      { name: "Court Spy", handle: "@alreadyhere", letter: "S", color: "#7856ff", test: /spy|spies|secret|cipher|envoy|inform/i, lines: ["I was going to brief you on this. You posted it.", "sir. this is a public account.", "the enemy liked this. just so you know.", "next time the cipher, not the timeline.", "deleting this off their phones as we speak.", "I had three reports. you made them a thread.", "the courier is faster than your discretion.", "we do not confirm this. we also do not deny the like.", "beautiful. operationally terrible.", "I am in the replies. I am also in the room.", "burn the draft. oh. too late.", "their minister is reading this with me."] },
+      { name: "Palace Intern", handle: "@scribe", letter: "I", color: "#00ba7c", test: /punish|punishment|danda|fine|rod/i, lines: ["I wrote this one out neatly for the corridor.", "thank you for saying the hard part so clearly.", "I will copy this for the people who missed court.", "discipline, explained kindly. I needed that.", "the fine is clear. I can actually follow this.", "I underlined the gentle part. there is one.", "sending this to the new clerks with a smile.", "this helps. I was guessing before.", "I read it twice and I am less afraid of getting it wrong.", "thank you. I will keep the slate tidy and the tone soft."] },
+      { name: "Night Guard", handle: "@thirdshift", letter: "N", color: "#536471", test: /woman|harem|wife|wives|queen/i, lines: ["I am not reading this out loud at dinner.", "the night shift would like to be left out of this.", "the lamps stay on. the comments stay off.", "please do not @ the harem.", "I walked the wall twice so I would not reply. I replied.", "the queen's corridor is not a mention.", "some verses should stay in the book. this was one. too late.", "I am guarding the door, not the discourse.", "the watch heard nothing. the watch is lying.", "dawn can have this conversation. I want the dark quiet."] },
+      { name: "Neighboring King", handle: "@yourborder", letter: "E", color: "#f4212e", test: /war|army|fight|battle|siege|troop|soldier/i, lines: ["cool tweet. we are already outside.", "tell the army the timeline is not a flank.", "we brought snacks. and a border.", "this reads as a war cry. we accepted.", "my general liked it. I have questions for my general.", "the drums started before I finished the verse.", "we can march to a proverb. apparently.", "beautiful order of battle. unfortunate audience.", "I showed the camp. the camp cheered. unfortunate.", "next time send an envoy. or a softer sentence."] },
+      { name: "Neighboring King", handle: "@yourborder", letter: "E", color: "#f4212e", test: /enem/i, lines: ["we can see this from across the river.", "ratio. also I live in your mentions now.", "bold of you to post the plan where I follow you.", "my ministers are screenshotting this.", "enemy is a big word before breakfast.", "I am the enemy in this sentence. hi.", "the far bank is taking notes.", "say it again. slower. we are writing it down.", "a fine definition. we will use it in the reply war.", "unfollow is also a strategy. I am not using it."] },
+      { name: "Prime Minister", handle: "@amatya", letter: "A", color: "#ff7a00", test: /peace|ally|allies|friend|treaty/i, lines: ["friends until the next chapter. noted.", "sending a dove. the dove has terms.", "peace talks, but make it a quote tweet.", "the alliance liked this. suspiciously fast.", "I will call them allies in the letter and strangers in the margin.", "peace is posted. the annex is not.", "a friendly verse. I have highlighted the exit.", "the envoys want to know if this is binding.", "we can be friends. the seal is still wet.", "I smiled in the meeting. I am not smiling now."] },
+      { name: "Prime Minister", handle: "@amatya", letter: "A", color: "#ff7a00", test: /treasur|wealth|money|varta|gold|coin|revenue/i, lines: ["receipts, or this is just a vibe.", "the treasury has seen this and would like to be excluded.", "the coins have asked for a private account.", "wealth is trending and so is my headache.", "I ran the numbers. the numbers want a lawyer.", "the chest was closed. the verse opened it.", "please do not itemize this on main.", "revenue heard its name and hid.", "a noble thought. an expensive one.", "I will find the funds. I will also find who liked this."] },
+      { name: "Prime Minister", handle: "@amatya", letter: "A", color: "#ff7a00", test: /minister/i, lines: ["so am I fired, or is this the performance review.", "posting the job description on main is bold.", "I will take this as feedback and also as a threat.", "the ministers' chat is just this tweet, six times.", "we are in the verse. we would like to be in the meeting.", "a minister's duty, published. wonderful.", "I have served. I have also screenshotted.", "the council will discuss this. the council is me, pacing.", "if this is the brief, I need a longer life.", "noted, my lord. deeply."] },
+      { name: "Palace Intern", handle: "@scribe", letter: "I", color: "#00ba7c", test: /king|majesty|throne|sovereign/i, lines: ["your majesty, this is lovely. I already copied it fair.", "the king is posting and the whole corridor is smiling.", "I will read this into the annals with my best handwriting.", "a kingly sentence. I am proud to have seen it go up.", "the throne has good taste. I am telling everyone.", "thank you for letting us hear this one.", "I addressed the copy to the king. he will like it. he wrote it.", "court feels brighter after this.", "I saved a clean copy for the morning reading.", "his majesty's line, and I get to be the one who keeps it."] },
+      { name: "Palace Intern", handle: "@scribe", letter: "I", color: "#00ba7c", test: /shall/i, lines: ["shall is such a hopeful word. I wrote it larger.", "I made a little list, and I am glad to.", "every shall is a thing I get to help with.", "I have the slate ready whenever you are.", "thank you. the order is clear and I can do it.", "I counted the shalls so none of them get lost.", "shall we. yes. I am already on the first one.", "this is the kind of instruction I like receiving.", "I will add it to the list under 'gladly'.", "a clear verb. I know exactly how to be useful."] },
+      { name: "Ghost of Dhana Nanda", handle: "@dhanananda", letter: "D", color: "#8d8d8d", test: /king|throne|sovereign|majesty|nanda|magadha/i, lines: ["I was the king. You had me killed. Do not lecture me.", "That throne is mine. You are standing on a corpse.", "I died for this kingdom and you turned it into a post.", "Say king again. I dare you. I am already dead and I am furious.", "Magadha was mine. You stole it and left me this rage.", "I do not rest. I seethe.", "You write about sovereigns. I was one. You ended me.", "My crown is ash. My anger is not.", "A murdered king is reading this. He hates you.", "Get my name out of your calm little verses."] },
+      { name: "Ghost of Dhana Nanda", handle: "@dhanananda", letter: "D", color: "#8d8d8d", test: /treasur|wealth|gold|coin|money|revenue|tax/i, lines: ["That gold was mine. I was killed before I could spend it.", "Count the coins. Every one of them is a reason I am screaming.", "You talk of wealth over the man you destroyed.", "My treasury outlived me. I did not forgive that.", "Tax the living. I am already robbed of my life.", "I died rich and it fixed nothing. I am still enraged.", "Do not quote money at a soul you made.", "The chests are full. I am empty and furious.", "I funded a kingdom. You funded my grave.", "Touch my gold in a sentence and I will haunt the thread."] },
+      { name: "Ghost of Dhana Nanda", handle: "@dhanananda", letter: "D", color: "#8d8d8d", test: /enem|punish|danda|war|conquer|destroy|death|soul|kill/i, lines: ["You killed me. Own it. Stop dressing it up as policy.", "Enemy? I am past enemy. I am the man you put in the ground.", "Punishment? I received the last one. I am not grateful.", "Conquer the kingdom. You already conquered my body. I despise you.", "There is one soul here. Mine. It is not at peace. It is loud.", "Write destroy again. I felt it. I have not stopped feeling it.", "I was killed and you are still composing. How dare you.", "My death is not your metaphor.", "I claw at this reply because I cannot claw at you.", "Rage is all I kept. You took the rest."] },
+      { name: "Acharya's Favourite", handle: "@front_row", letter: "F", color: "#6b2d3c", test: /brahmin|guest|seat|insult|honou?r|feast|assembly/i, lines: ["I laughed first. I am still seated.", "the front row remembers the face you made.", "a guest without a seat becomes a problem. hi.", "we thought it was funny. the year disagrees.", "I saved you a place. it was on the floor.", "the assembly is reading this in silence, which is new.", "I would laugh again. I am a poor student of history.", "you stood up. we are still sitting. somehow you are taller.", "the feast had music. this has a better ending.", "I clapped. I am told that was the mistake."] }
+    ];
+    const courtFallback = { name: "Palace Intern", handle: "@scribe", letter: "I", color: "#00ba7c", lines: ["copying this for the morning. the morning did not ask.", "understood. unfortunately I understood it, and I am keeping it.", "the corridor paused. I told them it was worth it. they are deciding.", "filing this under 'keep', beside the things I pretend to mind.", "I read it aloud. the empty office was the kinder audience.", "my note says thank you. my face says I have other work.", "the court is kinder when you post. do not let that go to your head.", "saved with the lines I like. the slate is judging me.", "someone will claim they wrote it. I will sigh and point at you.", "my slate is full. I am pleased. I am also behind.", "this made the round easier. I will deny that if asked.", "I brought an extra reed. optimism. disgusting.", "the clerks asked for it again. I acted put upon. I was not.", "left a fair copy on the ledge. if it blows away, that is fate.", "clear enough that a new clerk can follow it. annoying. useful.", "I hummed it on the way to the stores. I have no excuse.", "the lamp was low and the verse was still showing off.", "you were kind in this one. I noticed. I am not making a speech.", "a small star in the margin. do not look so pleased.", "I told the night scribe to start here. they groaned, then stayed.", "so clear I did not get to ask a clever question. tragic.", "saving the last line for when the day gets long. selfish. effective.", "the office behaves better after you post. suspicious.", "I copied it slowly. that was reverence, not laziness. mostly.", "something kind for the next clerk. they will think I have gone soft.", "I read it to the person waiting. they stood taller. rude of you.", "this is the note I wanted. I also wanted a quieter life.", "keeping it near the ink, where it can supervise me.", "a gentle verse. I needed one. I am not admitting that out loud.", "telling the morning shift you were decent to us. they looked shocked."] };
+    const soulsFallback = { name: "Ghost of Dhana Nanda", handle: "@dhanananda", letter: "D", color: "#8d8d8d", lines: ["I was killed. Do not write me as a lesson.", "One soul. Mine. It is upset and it is not leaving.", "You ended me and then opened a drafting window. I am incandescent.", "I hate this verse. I hate the calm. I hate that I can still read.", "Post your wisdom. I will be underneath it, furious, forever.", "I do not want a lamp. I want the life you took.", "A dead king does not like your tone.", "You stood in my hall. Then you had me killed. I remember both.", "Stop sounding so settled. I am not settled. I am wrath.", "Every like on this spits on my grave."] };
+    const heard = new Set();
+    function jokePool(idea) {
+      const hits = court.filter((bit) => bit.test.test(idea.text));
+      const pool = hits.length ? hits : [Math.random() < 0.45 ? soulsFallback : courtFallback];
+      return pool.flatMap((bit) => bit.lines.map((text) => ({ bot: bit, text })));
+    }
+    function nextJoke(post) {
+      const open = jokePool(post.idea).filter((joke) => !post.commentedBy.has(joke.bot.handle + joke.text));
+      const fresh = open.filter((joke) => !heard.has(joke.bot.handle + joke.text));
+      const choices = fresh.length ? fresh : open;
+      return choices.length ? pick(choices) : null;
+    }
+    const posts = [];
+    const notices = [];
+    let unread = 0;
+    let cursor = 0;
+    const posted = new Set();
+    const NOTE_KEY = "chanakya-notes-v1";
+    let noteLog = [];
+    let restoring = false;
+    let session = 1;
+    const ORDER_KEY = "chanakya-tweet-order";
+    const START_KEY = "chanakya-start-at";
+    const storedOrder = localStorage.getItem(ORDER_KEY);
+    let orderMode = storedOrder === "random" || storedOrder === "pick" ? storedOrder : "sequence";
+    let startAt = { book: 1, chapter: 1 };
+    try {
+      const savedStart = JSON.parse(localStorage.getItem(START_KEY));
+      if (savedStart && savedStart.book && savedStart.chapter) startAt = savedStart;
+    } catch (err) { startAt = { book: 1, chapter: 1 }; }
+    function remaining() {
+      return ideas.map((_, index) => index).filter((index) => !posted.has(index));
+    }
+    function pickNext() {
+      const open = remaining();
+      if (!open.length) return -1;
+      if (orderMode === "random") return open[Math.floor(Math.random() * open.length)];
+      if (orderMode === "pick") {
+        const start = ideas.findIndex((idea) => idea.book === startAt.book && idea.chapter === startAt.chapter);
+        const after = open.find((index) => index >= start);
+        return after === undefined ? open[0] : after;
+      }
+      return open[0];
+    }
+    function syncPickRow() {
+      document.querySelector("#pick-row").hidden = orderMode !== "pick";
+    }
+    function fillPickers() {
+      if (!window.ARTHA) return;
+      const bookSel = document.querySelector("#pick-book");
+      const chapSel = document.querySelector("#pick-chapter");
+      const books = window.ARTHA.books.filter((book) => !book.held);
+      bookSel.innerHTML = books.map((book) => `<option value="${book.number}">${esc(book.roman)} · ${esc(book.title)}</option>`).join("");
+      if (!books.some((book) => book.number === startAt.book)) startAt = { book: books[0].number, chapter: books[0].chapters[0].number };
+      bookSel.value = String(startAt.book);
+      const book = books.find((item) => item.number === Number(bookSel.value));
+      chapSel.innerHTML = book.chapters.map((chapter) => `<option value="${chapter.number}">${chapter.number}. ${esc(chapter.title || "Chapter")}</option>`).join("");
+      if (!book.chapters.some((chapter) => chapter.number === startAt.chapter)) startAt.chapter = book.chapters[0].number;
+      chapSel.value = String(startAt.chapter);
+    }
+    let started = false;
+    let openId = "";
+    let from = "home";
+    const timeline = document.querySelector("#timeline");
+    const draft = document.querySelector("#draft");
+    const noteList = document.querySelector("#note-list");
+    const MARK_KEY = "chanakya-bookmarks";
+    let marks = [];
+    try { marks = JSON.parse(localStorage.getItem(MARK_KEY)) || []; } catch (err) { marks = []; }
+    function saveMarks() { localStorage.setItem(MARK_KEY, JSON.stringify(marks)); }
+    const heart = `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.6-7 10-7 10z"/></svg>`;
+
+    function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+    function wait(min, max) { return min + Math.random() * (max - min); }
+    function snippet(text) { return text.length > 90 ? text.slice(0, 90).trim() + "…" : text; }
+
+    function actionsHtml(replyCount, likeCount, idea) {
+      return `<div class="actions">
+        <button class="reply" type="button"><span class="bubble">${icons.reply}</span><em class="reply-count">${replyCount || ""}</em></button>
+        <a class="verse" href="book.html#/${idea.book}">${esc(idea.id)}</a>
+        <button class="like" type="button"><span class="bubble">${icons.like}</span><em class="like-count">${likeCount || ""}</em></button>
+        <button class="mark" type="button" aria-label="Bookmark"><span class="bubble">${icons.mark}</span></button>
+      </div>`;
+    }
+    function tweetText(text, tags) {
+      const marks = (tags || []).map((tag) => `<span class="hash">${esc(tag)}</span>`).join(" ");
+      return esc(text) + (marks ? " " + marks : "");
+    }
+    function stampLabel(iso) {
+      const date = new Date(iso);
+      if (Number.isNaN(date.getTime())) return "";
+      const time = date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      const today = new Date();
+      if (date.toDateString() === today.toDateString()) return time;
+      const day = date.toLocaleDateString([], { month: "short", day: "numeric" });
+      if (date.getFullYear() !== today.getFullYear()) return `${day}, ${date.getFullYear()}, ${time}`;
+      return `${day}, ${time}`;
+    }
+    function tweetBlock(idea, likeCount, tags, replyCount, postedAt) {
+      const when = stampLabel(postedAt);
+      const stamp = when ? `<span class="sep">·</span> <time datetime="${esc(postedAt)}" title="${esc(new Date(postedAt).toLocaleString())}">${esc(when)}</time>` : "";
+      return `<div class="tweet">
+        <div class="av-col">${avatar("@kautilya")}<div class="stem" hidden></div></div>
+        <div>
+          <div class="meta"><span class="name">Chanakya ${check}</span> <span class="handle">@kautilya</span> ${stamp}</div>
+          <p>${tweetText(idea.text, tags)}</p>
+          ${actionsHtml(replyCount, likeCount, idea)}
+        </div>
+      </div>`;
+    }
+    function placeByTime(node, postedAt) {
+      const when = new Date(postedAt).getTime() || 0;
+      node.dataset.at = String(when);
+      const older = [...timeline.children].find((child) => Number(child.dataset.at || 0) < when);
+      if (older) timeline.insertBefore(node, older);
+      else timeline.append(node);
+    }
+    const FEED_KEY = "chanakya-feed-v1";
+    function saveFeed() {
+      const tweets = posts.map((post) => ({
+        key: post.id,
+        passageId: post.idea.id,
+        part: post.idea.part || 0,
+        text: post.idea.text,
+        tags: post.tags,
+        likes: post.likes,
+        replyCount: post.replies.filter((row) => row && row.text).length || post.replies.length,
+        replies: post.replies.filter((row) => row && row.text && row.bot).map((row) => ({
+          name: row.bot.name,
+          handle: row.bot.handle,
+          letter: row.bot.letter,
+          color: row.bot.color,
+          text: row.text
+        })),
+        userLiked: !!post.userLiked,
+        likedBy: [...post.likedBy],
+        commentedBy: [...post.commentedBy],
+        book: post.idea.book,
+        chapter: post.idea.chapter,
+        roman: post.idea.roman,
+        bookTitle: post.idea.bookTitle,
+        chapterTitle: post.idea.chapterTitle,
+        postedAt: post.postedAt
+      }));
+      localStorage.setItem(FEED_KEY, JSON.stringify(tweets));
+    }
+    function renderTweet(idea, fresh, tags, saved) {
+      const likes = saved ? saved.likes : counts(idea.id + idea.text.slice(0, 12)).like;
+      const storedReplies = saved && Array.isArray(saved.replies) ? saved.replies.filter((row) => row && row.text).map((row) => ({
+        bot: { name: row.name, handle: row.handle, letter: row.letter, color: row.color },
+        text: row.text
+      })) : [];
+      const replyCount = storedReplies.length || (saved ? saved.replyCount || 0 : 0);
+      const postedAt = (saved && saved.postedAt) || new Date().toISOString();
+      const post = {
+        id: saved && saved.key ? saved.key : idea.id + ":" + Date.now(),
+        idea,
+        tags: tags || [],
+        postedAt,
+        likes,
+        userLiked: !!(saved && saved.userLiked),
+        replies: storedReplies.length ? storedReplies : Array.from({ length: replyCount }),
+        likedBy: new Set((saved && saved.likedBy) || []),
+        commentedBy: new Set((saved && saved.commentedBy) || [])
+      };
+      const node = document.createElement("article");
+      node.className = "thread";
+      node.dataset.id = post.id;
+      node.innerHTML = tweetBlock(idea, post.likes + (post.userLiked ? 1 : 0), post.tags, replyCount, post.postedAt);
+      const likeButton = node.querySelector(".like");
+      if (post.userLiked) likeButton.classList.add("is-on");
+      likeButton.addEventListener("click", () => {
+        post.userLiked = likeButton.classList.toggle("is-on");
+        likeButton.querySelector(".like-count").textContent = String(post.likes + (post.userLiked ? 1 : 0));
+        saveFeed();
+      });
+      node.querySelector(".reply").addEventListener("click", (event) => {
+        event.stopPropagation();
+        showThread(post);
+      });
+      node.addEventListener("click", (event) => {
+        if (event.target.closest("a, button")) return;
+        showThread(post);
+      });
+      const markButton = node.querySelector(".mark");
+      if (marks.some((item) => item.key === post.id)) markButton.classList.add("is-on");
+      markButton.addEventListener("click", () => toggleMark(post, markButton));
+      post.el = node;
+      posts.push(post);
+      const emptyFeed = document.querySelector("#empty-feed");
+      if (emptyFeed) emptyFeed.hidden = true;
+      placeByTime(node, post.postedAt);
+      if (started && !saved) scheduleOne(post, wait(9000, 18000));
+      return post;
+    }
+    function restoreFeed() {
+      let saved = [];
+      try { saved = JSON.parse(localStorage.getItem(FEED_KEY)) || []; } catch (err) { saved = []; }
+      let missingTime = false;
+      saved.forEach((item, index) => {
+        if (!item.postedAt) {
+          item.postedAt = new Date(Date.now() - (saved.length - index) * 60000).toISOString();
+          missingTime = true;
+        }
+        const at = ideas.findIndex((idea) => idea.id === item.passageId && (item.part == null ? (idea.part || 0) === 0 : idea.part === item.part));
+        if (at >= 0) posted.add(at);
+        renderTweet({
+          id: item.passageId,
+          part: item.part || 0,
+          text: item.text,
+          book: item.book,
+          chapter: item.chapter,
+          roman: item.roman,
+          bookTitle: item.bookTitle,
+          chapterTitle: item.chapterTitle
+        }, false, item.tags, item);
+      });
+      if (missingTime) saveFeed();
+    }
+
+    function showHome() {
+      from = "home";
+      openId = "";
+      document.querySelector("#view-home").hidden = false;
+      document.querySelector("#view-notes").hidden = true;
+      document.querySelector("#view-detail").hidden = true;
+      document.querySelector("#view-settings").hidden = true;
+      document.querySelector("#view-lists").hidden = true;
+      document.querySelector("#view-marks").hidden = true;
+      document.querySelector("#view-following").hidden = true;
+      document.querySelector("#home-tabs").hidden = false;
+      document.querySelector("#view-title").textContent = "Home";
+      document.querySelector("#tab-you").classList.add("is-on");
+      document.querySelector("#tab-following").classList.remove("is-on");
+    }
+    const followLines = [
+      "Chanakya follows nobody. Everybody else follows Chanakya.",
+      "Chanakya has informants, not favourites.",
+      "Access denied. Your loyalty to the kingdom is yet to be established."
+    ];
+    function showFollowing() {
+      const line = followLines[Math.floor(Math.random() * followLines.length)];
+      document.querySelector("#follow-line").textContent = line;
+      document.querySelector("#view-home").hidden = true;
+      document.querySelector("#view-notes").hidden = true;
+      document.querySelector("#view-detail").hidden = true;
+      document.querySelector("#view-settings").hidden = true;
+      document.querySelector("#view-lists").hidden = true;
+      document.querySelector("#view-marks").hidden = true;
+      document.querySelector("#view-following").hidden = false;
+      document.querySelector("#home-tabs").hidden = false;
+      document.querySelector("#view-title").textContent = "Home";
+      document.querySelector("#tab-you").classList.remove("is-on");
+      document.querySelector("#tab-following").classList.add("is-on");
+    }
+    function showNotes() {
+      from = "notes";
+      openId = "";
+      document.querySelector("#view-home").hidden = true;
+      document.querySelector("#view-notes").hidden = false;
+      document.querySelector("#view-detail").hidden = true;
+      document.querySelector("#view-settings").hidden = true;
+      document.querySelector("#view-lists").hidden = true;
+      document.querySelector("#view-marks").hidden = true;
+      document.querySelector("#view-following").hidden = true;
+      document.querySelector("#home-tabs").hidden = true;
+      document.querySelector("#view-title").textContent = "Notifications";
+      unread = 0;
+      const badge = document.querySelector("#badge");
+      badge.hidden = true;
+      badge.textContent = "0";
+      saveNotes();
+    }
+    function showThread(post, focusText) {
+      const root = document.querySelector("#view-detail");
+      const replies = post.replies.filter((row) => row && row.text && row.bot);
+      const replyHtml = replies.map((row) => {
+        const focus = focusText && row.text === focusText;
+        return `<article class="thread${focus ? " is-focus" : ""}"><div class="tweet"><div class="av-col">${avatar(row.bot.handle)}</div><div><div class="meta"><span class="name">${esc(row.bot.name)}</span> <span class="handle">${esc(row.bot.handle)}</span></div><p class="replying">Replying to <span class="at">@kautilya</span></p><p>${esc(row.text)}</p></div></div></article>`;
+      }).join("");
+      const spoken = post.replies.filter((row) => row && row.text).length;
+      const replyCount = spoken || post.replies.length;
+      const none = replies.length ? "" : `<p class="empty-notes">No replies on this post yet.</p>`;
+      root.innerHTML = `<article class="thread">${tweetBlock(post.idea, post.likes + (post.userLiked ? 1 : 0), post.tags, replyCount, post.postedAt)}</article>${replyHtml}${none}`;
+      const likeButton = root.querySelector(".like");
+      if (post.userLiked) likeButton.classList.add("is-on");
+      likeButton.addEventListener("click", (event) => {
+        event.stopPropagation();
+        post.userLiked = likeButton.classList.toggle("is-on");
+        const count = String(post.likes + (post.userLiked ? 1 : 0));
+        likeButton.querySelector(".like-count").textContent = count;
+        const homeLike = post.el && post.el.querySelector(".like");
+        if (homeLike) {
+          homeLike.classList.toggle("is-on", post.userLiked);
+          homeLike.querySelector(".like-count").textContent = count;
+        }
+        saveFeed();
+      });
+      const markButton = root.querySelector(".mark");
+      if (marks.some((item) => item.key === post.id)) markButton.classList.add("is-on");
+      markButton.addEventListener("click", (event) => {
+        event.stopPropagation();
+        toggleMark(post, markButton);
+        const homeMark = post.el && post.el.querySelector(".mark");
+        if (homeMark) homeMark.classList.toggle("is-on", markButton.classList.contains("is-on"));
+      });
+      const replyButton = root.querySelector(".reply");
+      if (replyButton) replyButton.addEventListener("click", (event) => event.stopPropagation());
+      document.querySelector("#view-home").hidden = true;
+      document.querySelector("#view-notes").hidden = true;
+      document.querySelector("#view-detail").hidden = false;
+      document.querySelector("#view-settings").hidden = true;
+      document.querySelector("#view-lists").hidden = true;
+      document.querySelector("#view-marks").hidden = true;
+      document.querySelector("#view-following").hidden = true;
+      document.querySelector("#home-tabs").hidden = true;
+      const title = document.querySelector("#view-title");
+      const backTo = from;
+      title.innerHTML = `<button class="back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>Post`;
+      title.querySelector(".back").addEventListener("click", () => {
+        if (backTo === "notes") showNotes();
+        else showHome();
+      });
+      const focus = root.querySelector(".is-focus");
+      if (focus) focus.scrollIntoView({ block: "nearest" });
+    }
+    let openBook = 0;
+    function chapterState(book, chapter) {
+      const rows = [];
+      ideas.forEach((idea, index) => {
+        if (idea.book === book.number && idea.chapter === chapter.number) rows.push(index);
+      });
+      const done = rows.filter((index) => posted.has(index)).length;
+      return { done, total: rows.length, next: rows.includes(cursor), complete: rows.length > 0 && done === rows.length };
+    }
+    function paintLists() {
+      const root = document.querySelector("#view-lists");
+      if (!window.ARTHA) return;
+      const books = window.ARTHA.books.filter((book) => !book.held);
+      const total = ideas.length;
+      const tweetedAll = posted.size;
+      const rows = window.ARTHA.books.map((book) => {
+        if (book.held) {
+          return `<div class="book-row is-held"><div class="book-top"><b>Book ${esc(book.roman)}</b><span>Held</span></div></div>`;
+        }
+        const states = book.chapters.map((chapter) => chapterState(book, chapter));
+        const tweeted = states.reduce((sum, state) => sum + state.done, 0);
+        const totalVerses = states.reduce((sum, state) => sum + state.total, 0);
+        const pct = totalVerses ? Math.round((100 * tweeted) / totalVerses) : 0;
+        const open = openBook === book.number;
+        const chev = `<svg class="chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg>`;
+        const chapters = open ? `<div class="chaps">${book.chapters.map((chapter, index) => {
+          const state = states[index];
+          return `<button class="chap${state.complete ? " is-done" : ""}${state.next ? " is-next" : ""}" type="button" data-book="${book.number}" data-chapter="${chapter.number}"><i class="dot"></i><span>${chapter.number}. ${esc(chapter.title || "Chapter")}</span><em class="count">${state.done}/${state.total}</em></button>`;
+        }).join("")}</div>` : "";
+        return `<button class="book-row${open ? " is-open" : ""}" type="button" data-book="${book.number}" aria-expanded="${open}"><div class="book-top"><b class="book-name">${chev}${esc(book.roman)} · ${esc(book.title)}</b><span>${tweeted}/${totalVerses}</span></div><div class="bar"><i style="width:${pct}%"></i></div></button>${chapters}`;
+      }).join("");
+      root.innerHTML = `<p class="list-sum"><b>${tweetedAll}</b> of ${total} verses tweeted</p><p class="list-hint">Open a book, then tap a chapter to post from its first verse.</p>${rows}`;
+      root.querySelectorAll(".book-row[data-book]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const number = Number(button.dataset.book);
+          openBook = openBook === number ? 0 : number;
+          paintLists();
+        });
+      });
+      root.querySelectorAll(".chap").forEach((button) => {
+        button.addEventListener("click", () => {
+          startAt = { book: Number(button.dataset.book), chapter: Number(button.dataset.chapter) };
+          localStorage.setItem(START_KEY, JSON.stringify(startAt));
+          orderMode = "pick";
+          localStorage.setItem(ORDER_KEY, orderMode);
+          document.querySelector("#order-pick").checked = true;
+          syncPickRow();
+          fillPickers();
+          cursor = pickNext();
+          showDraft();
+          paintLists();
+        });
+      });
+    }
+    function showLists() {
+      paintLists();
+      document.querySelector("#view-home").hidden = true;
+      document.querySelector("#view-notes").hidden = true;
+      document.querySelector("#view-detail").hidden = true;
+      document.querySelector("#view-settings").hidden = true;
+      document.querySelector("#view-marks").hidden = true;
+      document.querySelector("#view-following").hidden = true;
+      document.querySelector("#view-lists").hidden = false;
+      document.querySelector("#home-tabs").hidden = true;
+      document.querySelector("#view-title").textContent = "Lists";
+    }
+    function toggleMark(post, button) {
+      const at = marks.findIndex((item) => item.key === post.id);
+      if (at >= 0) {
+        marks.splice(at, 1);
+        if (button) button.classList.remove("is-on");
+      } else {
+        marks.unshift({
+          key: post.id,
+          text: post.idea.text,
+          tags: post.tags || [],
+          id: post.idea.id,
+          book: post.idea.book,
+          chapter: post.idea.chapter,
+          roman: post.idea.roman,
+          postedAt: post.postedAt
+        });
+        if (button) button.classList.add("is-on");
+      }
+      saveMarks();
+      const onTimeline = timeline.querySelector(`[data-id="${post.id}"] .mark`);
+      if (onTimeline) onTimeline.classList.toggle("is-on", marks.some((item) => item.key === post.id));
+      if (!document.querySelector("#view-marks").hidden) paintMarks();
+    }
+    function paintMarks() {
+      const root = document.querySelector("#view-marks");
+      if (!marks.length) {
+        root.innerHTML = `<p class="empty-notes">No bookmarks yet. Tap the ribbon on a tweet to keep it here.</p>`;
+        return;
+      }
+      root.innerHTML = marks.map((item) => `<article class="thread" data-mark="${esc(item.key)}">
+        <div class="tweet">
+          <div class="av-col">${avatar("@kautilya")}</div>
+          <div>
+            <div class="meta"><span class="name">Chanakya ${check}</span> <span class="handle">@kautilya</span>${item.postedAt ? ` <span class="sep">·</span> <time datetime="${esc(item.postedAt)}">${esc(stampLabel(item.postedAt))}</time>` : ""}</div>
+            <p>${tweetText(item.text, item.tags)}</p>
+            <div class="actions"><a class="verse" href="book.html#/${item.book}">${esc(item.id)}</a><button class="mark is-on" type="button" data-key="${esc(item.key)}" aria-label="Remove bookmark"><span class="bubble">${icons.mark}</span></button></div>
+          </div>
+        </div>
+      </article>`).join("");
+      root.querySelectorAll(".mark").forEach((button) => {
+        button.addEventListener("click", () => {
+          const key = button.dataset.key;
+          const post = posts.find((item) => item.id === key) || { id: key, idea: marks.find((item) => item.key === key), tags: [] };
+          toggleMark(post, timeline.querySelector(`[data-id="${key}"] .mark`));
+        });
+      });
+    }
+    function showMarks() {
+      paintMarks();
+      document.querySelector("#view-home").hidden = true;
+      document.querySelector("#view-notes").hidden = true;
+      document.querySelector("#view-detail").hidden = true;
+      document.querySelector("#view-settings").hidden = true;
+      document.querySelector("#view-lists").hidden = true;
+      document.querySelector("#view-marks").hidden = false;
+      document.querySelector("#view-following").hidden = true;
+      document.querySelector("#home-tabs").hidden = true;
+      document.querySelector("#view-title").textContent = "Bookmarks";
+    }
+    function saveNotes() {
+      if (restoring) return;
+      localStorage.setItem(NOTE_KEY, JSON.stringify({ unread, items: noteLog }));
+    }
+    function noteBot(bot) {
+      return { name: bot.name, handle: bot.handle, letter: bot.letter, color: bot.color };
+    }
+    function recordNote(item) {
+      if (restoring) return;
+      noteLog.push(item);
+      saveNotes();
+    }
+    function bumpBadge() {
+      if (restoring) return;
+      if (!document.querySelector("#view-notes").hidden) return;
+      unread += 1;
+      const badge = document.querySelector("#badge");
+      badge.hidden = false;
+      badge.textContent = unread > 9 ? "9+" : String(unread);
+      saveNotes();
+    }
+    function typeInto(el, text) {
+      const run = ++el.dataset.run || 1;
+      el.dataset.run = String(run);
+      el.textContent = "";
+      let i = 0;
+      const step = () => {
+        if (!el.isConnected || el.dataset.run !== String(run)) return;
+        i += 1;
+        el.textContent = text.slice(0, i);
+        if (i < text.length) setTimeout(step, typeMs);
+      };
+      step();
+    }
+    function toast(bot, title, line, typeIt, palace, open) {
+      const node = document.createElement("button");
+      node.type = "button";
+      node.className = "toast" + (palace ? " is-palace" : "");
+      node.innerHTML = `${avatar(bot.handle)}<div><b>${esc(title)}</b><span class="${typeIt ? "is-reply" : ""}"></span></div>`;
+      const span = node.querySelector("span");
+      node._open = open;
+      node.addEventListener("click", () => {
+        node.remove();
+        if (node._open) node._open();
+        else showNotes();
+      });
+      const stack = document.querySelector("#toasts");
+      stack.prepend(node);
+      if (typeIt) typeInto(span, line || "");
+      else span.textContent = line || "";
+      while (stack.children.length > 3) stack.lastElementChild.remove();
+      setTimeout(() => node.remove(), 6400);
+      return node;
+    }
+    function paintToast(node, bot, title, line, open) {
+      node.querySelector(".avatar").src = faces[bot.handle] || faces["@kautilya"];
+      node.querySelector("b").textContent = title;
+      if (open) node._open = open;
+      typeInto(node.querySelector("span"), line);
+    }
+    function clubTitle(list, verb) {
+      const names = [];
+      list.forEach((bot) => { if (!names.includes(bot.name)) names.push(bot.name); });
+      if (names.length === 1) return names[0] + " " + verb;
+      if (names.length === 2) return names[0] + " and " + names[1] + " " + verb;
+      return names[0] + " and " + (names.length - 1) + " others " + verb;
+    }
+    function clearEmpty() {
+      const empty = noteList.querySelector(".empty-notes");
+      if (empty) empty.remove();
+    }
+    const GROUP_MS = 2 * 60 * 1000;
+    const likeGroup = { node: null, started: 0 };
+    const fanGroup = { node: null, toast: null, started: 0 };
+    function groupStale(group, when) {
+      return !group.node || when - group.started >= GROUP_MS;
+    }
+    function pushLike(bot, post, at) {
+      clearEmpty();
+      const when = at || Date.now();
+      const fresh = groupStale(likeGroup, when);
+      if (fresh) {
+        likeGroup.started = when;
+        const card = document.createElement("article");
+        card.className = "notice";
+        card._bots = [];
+        card.addEventListener("click", () => { if (card._post) showThread(card._post); });
+        likeGroup.node = card;
+        noteList.prepend(card);
+        bumpBadge();
+      }
+      const card = likeGroup.node;
+      card._bots.push(bot);
+      card._post = post;
+      const title = clubTitle(card._bots, "liked your posts");
+      card.innerHTML = `<div class="notice-mark like">${heart}</div><div class="notice-body">${avatar(bot.handle)}<p><b>${esc(title)}</b></p><p class="snip">${card._bots.length} like${card._bots.length === 1 ? "" : "s"} from readers</p></div>`;
+      recordNote({ kind: "like", postId: post.id, bot: noteBot(bot), at: when });
+    }
+    function pushFan(post, bot, text, at) {
+      clearEmpty();
+      const when = at || Date.now();
+      const fresh = groupStale(fanGroup, when);
+      if (fresh) {
+        fanGroup.started = when;
+        fanGroup.toast = null;
+        fanGroup.node = document.createElement("article");
+        fanGroup.node.className = "notice";
+        fanGroup.node._lines = [];
+        const lines = fanGroup.node._lines;
+        fanGroup.node.addEventListener("click", (event) => {
+          const row = event.target.closest("[data-i]");
+          const item = row ? lines[Number(row.dataset.i)] : lines[lines.length - 1];
+          if (item) showThread(item.post, item.text);
+        });
+        noteList.prepend(fanGroup.node);
+        bumpBadge();
+      }
+      const card = fanGroup.node;
+      const lines = card._lines;
+      lines.push({ bot, text, post });
+      const title = clubTitle(lines.map((row) => row.bot), "replied");
+      const recent = lines.slice(-3);
+      const extra = lines.length - recent.length;
+      const body = recent.map((row, index) => `<p data-i="${lines.length - recent.length + index}"><b>${esc(row.bot.name)}</b> ${esc(row.text)}</p>`).join("");
+      const more = extra ? `<p class="snip">${extra} earlier reply${extra === 1 ? "" : "s"} folded in</p>` : "";
+      card.innerHTML = `<div class="notice-mark reply">${icons.reply}</div><div class="notice-body">${avatar(bot.handle)}<p><b>${esc(title)}</b></p>${body}${more}</div>`;
+      if (!restoring) {
+        const open = () => showThread(post, text);
+        if (!fanGroup.toast || !fanGroup.toast.isConnected) fanGroup.toast = toast(bot, title, text, true, false, open);
+        else paintToast(fanGroup.toast, bot, title, text, open);
+      }
+      recordNote({ kind: "fan", postId: post.id, bot: noteBot(bot), text, at: when });
+    }
+    function pushNotice(bot, post, replyText) {
+      clearEmpty();
+      const node = document.createElement("article");
+      node.className = "notice is-palace";
+      node.innerHTML = `<div class="notice-mark reply">${icons.reply}</div><div class="notice-body">${avatar(bot.handle)}<p><b>${esc(bot.name)}</b> <span class="handle">${esc(bot.handle)}</span></p><p>${esc(replyText)}</p><p class="snip">Replying to @kautilya · ${esc(snippet(post.idea.text))}</p></div>`;
+      node.addEventListener("click", () => showThread(post, replyText));
+      noteList.prepend(node);
+      bumpBadge();
+      if (!restoring) toast(bot, bot.name + " replied", replyText, true, true, () => showThread(post, replyText));
+      recordNote({ kind: "palace", postId: post.id, bot: noteBot(bot), text: replyText });
+    }
+    function restoreNotes() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(NOTE_KEY)); } catch (err) { saved = null; }
+      if (!saved || !Array.isArray(saved.items)) return;
+      restoring = true;
+      noteLog = saved.items;
+      const past = Date.now() - GROUP_MS - 1000;
+      saved.items.forEach((item) => {
+        const post = posts.find((entry) => entry.id === item.postId);
+        if (!post || !item.bot) return;
+        const when = item.at || past;
+        if (item.kind === "like") pushLike(item.bot, post, when);
+        else if (item.kind === "fan") pushFan(post, item.bot, item.text, when);
+        else if (item.kind === "palace") pushNotice(item.bot, post, item.text);
+      });
+      restoring = false;
+      unread = saved.unread || 0;
+      const badge = document.querySelector("#badge");
+      badge.hidden = unread === 0;
+      badge.textContent = unread > 9 ? "9+" : String(unread);
+    }
+    function startFresh() {
+      session += 1;
+      localStorage.removeItem(FEED_KEY);
+      localStorage.removeItem(MARK_KEY);
+      localStorage.removeItem(NOTE_KEY);
+      posts.length = 0;
+      posted.clear();
+      marks = [];
+      noteLog = [];
+      unread = 0;
+      likeGroup.node = null;
+      likeGroup.started = 0;
+      fanGroup.node = null;
+      fanGroup.toast = null;
+      fanGroup.started = 0;
+      timeline.innerHTML = "";
+      noteList.innerHTML = `<p class="empty-notes">Nothing yet. Post the next idea. Likes and replies take their time.</p>`;
+      const emptyFeed = document.querySelector("#empty-feed");
+      if (emptyFeed) emptyFeed.hidden = false;
+      const badge = document.querySelector("#badge");
+      badge.hidden = true;
+      badge.textContent = "0";
+      const stack = document.querySelector("#toasts");
+      if (stack) stack.innerHTML = "";
+      orderMode = "sequence";
+      startAt = { book: 1, chapter: 1 };
+      localStorage.setItem(ORDER_KEY, orderMode);
+      localStorage.setItem(START_KEY, JSON.stringify(startAt));
+      const seq = document.querySelector("#order-seq");
+      if (seq) seq.checked = true;
+      syncPickRow();
+      fillPickers();
+      cursor = pickNext();
+      showDraft();
+      showHome();
+      setTimeout(drift, wait(14000, 22000));
+    }
+    function doLike(post, bot) {
+      if (post.likedBy.has(bot.handle)) return false;
+      post.likedBy.add(bot.handle);
+      post.likes += 1;
+      const label = post.el.querySelector(".like-count");
+      const button = post.el.querySelector(".like");
+      label.textContent = String(post.likes + (button.classList.contains("is-on") ? 1 : 0));
+      pushLike(bot, post);
+      saveFeed();
+      return true;
+    }
+    function doComment(post, bot, text, courtly) {
+      post.replies.push({ bot, text });
+      post.el.querySelector(".reply-count").textContent = String(post.replies.length);
+      if (courtly) pushNotice(bot, post, text);
+      else pushFan(post, bot, text);
+      saveFeed();
+    }
+    function commentOn(post) {
+      const joke = nextJoke(post);
+      const waiting = bots.filter((bot) => !post.commentedBy.has("fan:" + bot.handle));
+      const fan = waiting.length ? pick(waiting) : null;
+      if (joke && (Math.random() < 0.5 || !fan)) {
+        post.commentedBy.add(joke.bot.handle + joke.text);
+        heard.add(joke.bot.handle + joke.text);
+        doComment(post, joke.bot, joke.text, true);
+      } else if (fan) {
+        const open = fan.lines.filter((text) => !heard.has("fan:" + fan.handle + text));
+        const line = pick(open.length ? open : fan.lines);
+        heard.add("fan:" + fan.handle + line);
+        post.commentedBy.add("fan:" + fan.handle);
+        doComment(post, fan, line, false);
+      }
+    }
+    function react(post) {
+      if (!post.el || !post.el.isConnected) return;
+      const mine = session;
+      const bot = pick(bots);
+      const likes = Math.random() < 0.6 && !post.likedBy.has(bot.handle);
+      const comments = Math.random() < 0.62;
+      if (!likes && !comments) return;
+      if (likes) doLike(post, bot);
+      if (comments) setTimeout(() => {
+        if (mine !== session || !post.el || !post.el.isConnected) return;
+        commentOn(post);
+      }, likes ? wait(2800, 7000) : 0);
+    }
+    function scheduleOne(post, delay) {
+      const mine = session;
+      setTimeout(() => { if (started && mine === session) react(post); }, delay);
+    }
+    function drift() {
+      if (!started) return;
+      const mine = session;
+      setTimeout(() => {
+        if (mine !== session) return;
+        if (posts.length && Math.random() > 0.18) react(pick(posts));
+        drift();
+      }, wait(12000, 26000));
+    }
+
+    const SPEED_KEY = "chanakya-type-ms";
+    let typeMs = Number(localStorage.getItem(SPEED_KEY)) || 110;
+    let fullDraft = "";
+    let tagSuffix = "";
+    let typeRun = 0;
+    let typing = false;
+    const speedInput = document.querySelector("#speed");
+    function nearestSpeed(ms) {
+      if (ms < 50) return 35;
+      if (ms < 90) return 70;
+      return 110;
+    }
+    function applySpeed(ms) {
+      typeMs = nearestSpeed(ms);
+      speedInput.value = String(typeMs);
+      localStorage.setItem(SPEED_KEY, String(typeMs));
+    }
+    applySpeed(typeMs);
+    speedInput.addEventListener("change", () => applySpeed(Number(speedInput.value)));
+    function stripTags(value) {
+      return value.replace(/#[\w\u0900-\u097F]+/g, " ").replace(/\s+/g, " ").trim();
+    }
+    function tagsIn(value) {
+      return value.match(/#[\w\u0900-\u097F]+/g) || [];
+    }
+    function syncChips() {
+      const have = new Set(tagsIn(draft.value));
+      document.querySelectorAll(".tag-chip").forEach((chip) => chip.classList.toggle("is-on", have.has(chip.dataset.tag)));
+    }
+    function typeDraft(text) {
+      const run = ++typeRun;
+      fullDraft = text;
+      tagSuffix = "";
+      typing = true;
+      draft.value = "";
+      syncChips();
+      let i = 0;
+      const step = () => {
+        if (run !== typeRun) return;
+        i += 1;
+        draft.value = text.slice(0, i) + tagSuffix;
+        draft.style.height = "auto";
+        draft.style.height = draft.scrollHeight + "px";
+        if (i < text.length) setTimeout(step, typeMs);
+        else typing = false;
+      };
+      step();
+    }
+    const tagPool = ["#niti", "#king", "#treasury", "#spy", "#minister", "#peace", "#war", "#enemy", "#ally", "#fort", "#law", "#punish", "#wealth", "#prince", "#council", "#envoy", "#army", "#treaty", "#duty", "#secret", "#friend", "#power", "#state", "#court", "#tax", "#trade", "#judge", "#gold", "#grain", "#officer", "#safety", "#city", "#village", "#march", "#oath", "#gift", "#horse", "#elephant", "#vedas", "#science"];
+    function offerTags() {
+      const pool = tagPool.slice();
+      for (let i = pool.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const swap = pool[i];
+        pool[i] = pool[j];
+        pool[j] = swap;
+      }
+      document.querySelector("#tag-row").innerHTML = pool.slice(0, 6).map((tag) => `<button class="tag-chip" type="button" data-tag="${tag}">${tag}</button>`).join("");
+    }
+    function showDraft() {
+      const idea = ideas[cursor];
+      const cue = document.querySelector("#chapter-cue");
+      document.querySelector("#post").disabled = !idea;
+      if (!idea) {
+        draft.value = "";
+        document.querySelector("#tag-row").innerHTML = "";
+        cue.textContent = "Every verse is posted.";
+        return;
+      }
+      offerTags();
+      cue.textContent = `Book ${idea.roman} · Chapter ${idea.chapter} · ${idea.id}`;
+      if (started) typeDraft(idea.text);
+      else draft.value = "";
+    }
+    document.querySelector("#tag-row").addEventListener("click", (event) => {
+      const chip = event.target.closest(".tag-chip");
+      if (!chip) return;
+      const tag = chip.dataset.tag;
+      const has = tagsIn(tagSuffix).includes(tag) || (!typing && tagsIn(draft.value).includes(tag));
+      if (has) tagSuffix = tagSuffix.replace(tag, " ");
+      else tagSuffix += " " + tag;
+      tagSuffix = tagSuffix.replace(/\s+/g, " ").trim();
+      tagSuffix = tagSuffix ? " " + tagSuffix : "";
+      if (typing) draft.value = draft.value.replace(/#[\w\u0900-\u097F]+/g, " ").replace(/\s+/g, " ").trimEnd() + tagSuffix;
+      else draft.value = stripTags(draft.value) + tagSuffix;
+      syncChips();
+    });
+    draft.addEventListener("input", () => {
+      typeRun += 1;
+      typing = false;
+      const found = tagsIn(draft.value);
+      tagSuffix = found.length ? " " + found.join(" ") : "";
+      syncChips();
+    });
+    draft.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        document.querySelector("#post").click();
+      }
+    });
+    document.querySelector("#post").addEventListener("click", () => {
+      const idea = ideas[cursor];
+      if (!idea) return;
+      typeRun += 1;
+      typing = false;
+      const sentence = stripTags(draft.value);
+      const text = !sentence || fullDraft.startsWith(sentence) ? fullDraft : sentence;
+      renderTweet({ ...idea, text: text || idea.text }, true, tagsIn(draft.value));
+      tagSuffix = "";
+      posted.add(cursor);
+      saveFeed();
+      cursor = pickNext();
+      showDraft();
+      if (!document.querySelector("#view-lists").hidden) paintLists();
+    });
+    document.querySelector("#focus-tweet").addEventListener("click", () => { showHome(); draft.focus(); });
+    document.querySelector("#nav-home").addEventListener("click", showHome);
+    document.querySelector("#tab-you").addEventListener("click", showHome);
+    document.querySelector("#tab-following").addEventListener("click", showFollowing);
+    document.querySelector("#nav-notes").addEventListener("click", showNotes);
+    document.querySelector("#nav-lists").addEventListener("click", showLists);
+    document.querySelector("#nav-marks").addEventListener("click", showMarks);
+    function showSettings() {
+      document.querySelector("#view-home").hidden = true;
+      document.querySelector("#view-notes").hidden = true;
+      document.querySelector("#view-detail").hidden = true;
+      document.querySelector("#view-lists").hidden = true;
+      document.querySelector("#view-marks").hidden = true;
+      document.querySelector("#view-following").hidden = true;
+      document.querySelector("#view-settings").hidden = false;
+      document.querySelector("#home-tabs").hidden = true;
+      document.querySelector("#view-title").textContent = "Settings";
+    }
+    document.querySelector("#nav-settings").addEventListener("click", showSettings);
+    document.querySelector("#open-settings").addEventListener("click", showSettings);
+    document.querySelectorAll("input[name=order]").forEach((input) => {
+      input.checked = input.value === orderMode;
+      input.addEventListener("change", () => {
+        if (!input.checked) return;
+        orderMode = input.value;
+        localStorage.setItem(ORDER_KEY, orderMode);
+        syncPickRow();
+        const next = pickNext();
+        if (next !== cursor) {
+          cursor = next;
+          showDraft();
+        }
+      });
+    });
+    document.querySelector("#pick-book").addEventListener("change", (event) => {
+      const book = window.ARTHA.books.find((item) => item.number === Number(event.target.value));
+      startAt = { book: book.number, chapter: book.chapters[0].number };
+      localStorage.setItem(START_KEY, JSON.stringify(startAt));
+      fillPickers();
+      cursor = pickNext();
+      showDraft();
+    });
+    document.querySelector("#pick-chapter").addEventListener("change", (event) => {
+      startAt = { book: Number(document.querySelector("#pick-book").value), chapter: Number(event.target.value) };
+      localStorage.setItem(START_KEY, JSON.stringify(startAt));
+      cursor = pickNext();
+      showDraft();
+    });
+    document.querySelector("#fresh").addEventListener("click", () => {
+      if (!window.confirm("Start fresh? This clears the timeline, notifications, and bookmarks.")) return;
+      startFresh();
+    });
+    collect();
+    restoreFeed();
+    restoreNotes();
+    fillPickers();
+    syncPickRow();
+    cursor = pickNext();
+    started = true;
+    showDraft();
+    setTimeout(drift, wait(14000, 22000));
+  </script>
+</body>
+</html>
